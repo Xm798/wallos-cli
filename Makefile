@@ -41,13 +41,24 @@ clean:
 	rm -rf $(BUILD_DIR) $(DIST_DIR) $(BINARY)
 
 release:
+	@rm -rf $(DIST_DIR)
 	@mkdir -p $(DIST_DIR)
-	@for platform in $(PLATFORMS); do \
+	@RAW_VER="$(VERSION)"; VER_NUM="$${RAW_VER#v}"; \
+	for platform in $(PLATFORMS); do \
 		GOOS=$${platform%/*}; \
 		GOARCH=$${platform#*/}; \
 		EXT=""; \
 		if [ "$$GOOS" = "windows" ]; then EXT=".exe"; fi; \
-		OUT="$(DIST_DIR)/$(BINARY)-$$GOOS-$$GOARCH$$EXT"; \
-		echo "Building $$OUT"; \
-		CGO_ENABLED=0 GOOS=$$GOOS GOARCH=$$GOARCH go build $(GOFLAGS) -trimpath -ldflags "$(LDFLAGS)" -o "$$OUT" $(PKG) || exit 1; \
+		STAGE="$(DIST_DIR)/stage-$$GOOS-$$GOARCH"; \
+		mkdir -p "$$STAGE"; \
+		echo "Building $(BINARY) for $$GOOS/$$GOARCH ($$RAW_VER)"; \
+		CGO_ENABLED=0 GOOS=$$GOOS GOARCH=$$GOARCH go build $(GOFLAGS) -trimpath -ldflags "$(LDFLAGS)" -o "$$STAGE/$(BINARY)$$EXT" $(PKG) || exit 1; \
+		cp LICENSE README.md "$$STAGE/"; \
+		if [ "$$GOOS" = "windows" ]; then \
+			(cd "$$STAGE" && zip -q -r "../$(BINARY)_$${VER_NUM}_$${GOOS}_$${GOARCH}.zip" "$(BINARY)$$EXT" LICENSE README.md) || exit 1; \
+		else \
+			tar -czf "$(DIST_DIR)/$(BINARY)_$${VER_NUM}_$${GOOS}_$${GOARCH}.tar.gz" -C "$$STAGE" "$(BINARY)$$EXT" LICENSE README.md || exit 1; \
+		fi; \
+		rm -rf "$$STAGE"; \
 	done
+	@cd $(DIST_DIR) && (sha256sum *.tar.gz *.zip 2>/dev/null || shasum -a 256 *.tar.gz *.zip) > checksums.txt
