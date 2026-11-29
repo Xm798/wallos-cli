@@ -8,6 +8,15 @@
 
 ## 安装
 
+使用 [Homebrew](https://brew.sh)（macOS / Linux）。Homebrew 要求先信任第三方 tap 里的包才能安装：
+
+```bash
+brew trust --formula xm798/tap/wallos-cli
+brew install xm798/tap/wallos-cli
+```
+
+或从源码构建：
+
 ```bash
 make build                 # 编译到 bin/wallos
 make install               # 安装到 $GOPATH/bin 或 $GOBIN
@@ -19,6 +28,26 @@ go install ./cmd/wallos    # 直接使用 go install
 ```bash
 make release
 wallos version
+```
+
+## Agent Skill
+
+仓库内置 Agent Skill [skills/wallos/SKILL.md](skills/wallos/SKILL.md)。安装 `wallos` 后，可通过 [skills.sh](https://skills.sh) 直接安装：
+
+```bash
+npx skills add Xm798/wallos-cli
+```
+
+或从本地仓库手动软链：
+
+```bash
+# Codex、Antigravity、OpenCode 等
+mkdir -p ~/.agents/skills
+ln -sfn "$(pwd)/skills/wallos" ~/.agents/skills/wallos
+
+# Claude Code
+mkdir -p ~/.claude/skills
+ln -sfn "$(pwd)/skills/wallos" ~/.claude/skills/wallos
 ```
 
 ## 快速开始
@@ -150,26 +179,6 @@ wallos raw GET /api/subscriptions/get_ical_feed.php --binary -o feed.ics
 ```
 
 支持的参数：`-q/--query`、`-F/--field`、`--file`、`-d/--body`、`--content-type (auto|form|json|multipart)`、`--auth-param (auto|api_key|apiKey|none)`、`--binary`、`-o/--output`。
-
-## Agent Skill
-
-仓库内置 Agent Skill [skills/wallos/SKILL.md](skills/wallos/SKILL.md)。安装 `wallos` 后，可通过 [skills.sh](https://skills.sh) 直接安装：
-
-```bash
-npx skills add Xm798/wallos-cli
-```
-
-或从本地仓库手动软链：
-
-```bash
-# Codex、Antigravity、OpenCode 等
-mkdir -p ~/.agents/skills
-ln -sfn "$(pwd)/skills/wallos" ~/.agents/skills/wallos
-
-# Claude Code
-mkdir -p ~/.claude/skills
-ln -sfn "$(pwd)/skills/wallos" ~/.claude/skills/wallos
-```
 
 ## 开发
 

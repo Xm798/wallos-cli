@@ -8,6 +8,15 @@ Outputs aligned tables or key-value views in a terminal, and 2-space JSON when p
 
 ## Install
 
+With [Homebrew](https://brew.sh) (macOS / Linux). Homebrew only loads packages from third-party taps after you trust them:
+
+```bash
+brew trust --formula xm798/tap/wallos-cli
+brew install xm798/tap/wallos-cli
+```
+
+Or build from source:
+
 ```bash
 make build                 # build bin/wallos
 make install               # install to $GOPATH/bin or $GOBIN
@@ -19,6 +28,26 @@ Cross-compile release binaries (`darwin/arm64`, `darwin/amd64`, `linux/amd64`, `
 ```bash
 make release
 wallos version
+```
+
+## Agent skill
+
+This repo includes an agent skill at [skills/wallos/SKILL.md](skills/wallos/SKILL.md). After installing `wallos`, install the skill via [skills.sh](https://skills.sh):
+
+```bash
+npx skills add Xm798/wallos-cli
+```
+
+Or symlink it manually from a local clone:
+
+```bash
+# Codex, Antigravity, OpenCode, etc.
+mkdir -p ~/.agents/skills
+ln -sfn "$(pwd)/skills/wallos" ~/.agents/skills/wallos
+
+# Claude Code
+mkdir -p ~/.claude/skills
+ln -sfn "$(pwd)/skills/wallos" ~/.claude/skills/wallos
 ```
 
 ## Quick start
@@ -150,26 +179,6 @@ wallos raw GET /api/subscriptions/get_ical_feed.php --binary -o feed.ics
 ```
 
 Supported flags: `-q/--query`, `-F/--field`, `--file`, `-d/--body`, `--content-type (auto|form|json|multipart)`, `--auth-param (auto|api_key|apiKey|none)`, `--binary`, `-o/--output`.
-
-## Agent skill
-
-This repo includes an agent skill at [skills/wallos/SKILL.md](skills/wallos/SKILL.md). After installing `wallos`, install the skill via [skills.sh](https://skills.sh):
-
-```bash
-npx skills add Xm798/wallos-cli
-```
-
-Or symlink it manually from a local clone:
-
-```bash
-# Codex, Antigravity, OpenCode, etc.
-mkdir -p ~/.agents/skills
-ln -sfn "$(pwd)/skills/wallos" ~/.agents/skills/wallos
-
-# Claude Code
-mkdir -p ~/.claude/skills
-ln -sfn "$(pwd)/skills/wallos" ~/.claude/skills/wallos
-```
 
 ## Development
 
