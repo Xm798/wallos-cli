@@ -812,6 +812,49 @@ func TestSubscriptionsCommands(t *testing.T) {
 			t.Errorf("unexpected ical -o table output:\n%s", stdout)
 		}
 	})
+
+	t.Run("HTML entities unescaped in table mode and preserved in JSON mode", func(t *testing.T) {
+		srv.setOverride(func(w http.ResponseWriter, r *http.Request, capReq capturedRequest) bool {
+			if capReq.Path != "/api/subscriptions/get_subscriptions.php" {
+				return false
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{
+				"success": true,
+				"subscriptions": [{
+					"id": 20,
+					"name": "Sam&#039;s Club",
+					"price": 260,
+					"currency_id": 1,
+					"next_payment": "2026-12-01",
+					"cycle": 4,
+					"frequency": 1,
+					"category_name": "Food &amp; Retail"
+				}]
+			}`)
+			return true
+		})
+		defer srv.reset()
+
+		code, stdout, stderr := execWithServer(srv, cfgPath, "--format", "table", "sub", "list")
+		if code != 0 {
+			t.Fatalf("table exit %d: %s", code, stderr)
+		}
+		if !strings.Contains(stdout, "Sam's Club") || !strings.Contains(stdout, "Food & Retail") {
+			t.Errorf("expected unescaped HTML entities in table output:\n%s", stdout)
+		}
+		if strings.Contains(stdout, "&#039;") || strings.Contains(stdout, "&amp;") {
+			t.Errorf("unexpected raw HTML entities in table output:\n%s", stdout)
+		}
+
+		code, stdout, stderr = execWithServer(srv, cfgPath, "--json", "sub", "list")
+		if code != 0 {
+			t.Fatalf("json exit %d: %s", code, stderr)
+		}
+		if !strings.Contains(stdout, `"name": "Sam&#039;s Club"`) {
+			t.Errorf("expected lossless raw JSON output, got:\n%s", stdout)
+		}
+	})
 }
 
 func TestCategoriesCommands(t *testing.T) {

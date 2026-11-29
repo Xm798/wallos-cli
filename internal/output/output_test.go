@@ -177,6 +177,7 @@ func TestPrintTable(t *testing.T) {
 	rows := [][]string{
 		{"1", "Netflix", "line1\nline2\twith\ttab"},
 		{"2", "Spotify", "  windows\r\nnewline  "},
+		{"20", "Sam&#039;s Club", "Food &amp; &quot;Drinks&quot;&#10;next"},
 	}
 
 	if err := p.PrintTable(headers, rows); err != nil {
@@ -184,8 +185,8 @@ func TestPrintTable(t *testing.T) {
 	}
 
 	lines := strings.Split(strings.TrimRight(out.String(), "\n"), "\n")
-	if len(lines) != 3 {
-		t.Fatalf("expected 3 lines, got %d:\n%s", len(lines), out.String())
+	if len(lines) != 4 {
+		t.Fatalf("expected 4 lines, got %d:\n%s", len(lines), out.String())
 	}
 
 	if !strings.HasPrefix(lines[0], "ID") || !strings.Contains(lines[0], "SERVICE NAME") || !strings.Contains(lines[0], "NOTES") {
@@ -197,6 +198,9 @@ func TestPrintTable(t *testing.T) {
 	if !strings.Contains(lines[2], "windows newline") {
 		t.Errorf("row 2 CRLF not sanitized as expected: %q", lines[2])
 	}
+	if !strings.Contains(lines[3], "Sam's Club") || !strings.Contains(lines[3], `Food & "Drinks" next`) {
+		t.Errorf("row 3 HTML entities not unescaped as expected: %q", lines[3])
+	}
 }
 
 func TestPrintKV(t *testing.T) {
@@ -207,14 +211,15 @@ func TestPrintKV(t *testing.T) {
 		{"Profile", "prod"},
 		{"Server URL", "https://wallos.example.com"},
 		{"Notes", "  first\nsecond\tthird  "},
+		{"Name", "Sam&#039;s Club &amp; More"},
 	}
 	if err := p.PrintKV(pairs); err != nil {
 		t.Fatalf("PrintKV error: %v", err)
 	}
 
 	lines := strings.Split(strings.TrimRight(out.String(), "\n"), "\n")
-	if len(lines) != 3 {
-		t.Fatalf("expected 3 lines, got %d:\n%s", len(lines), out.String())
+	if len(lines) != 4 {
+		t.Fatalf("expected 4 lines, got %d:\n%s", len(lines), out.String())
 	}
 	if !strings.HasPrefix(lines[0], "Profile:") || !strings.HasSuffix(lines[0], "prod") {
 		t.Errorf("unexpected line 0: %q", lines[0])
@@ -224,6 +229,9 @@ func TestPrintKV(t *testing.T) {
 	}
 	if !strings.HasPrefix(lines[2], "Notes:") || !strings.HasSuffix(lines[2], "first second third") {
 		t.Errorf("unexpected sanitized line 2: %q", lines[2])
+	}
+	if !strings.HasPrefix(lines[3], "Name:") || !strings.HasSuffix(lines[3], "Sam's Club & More") {
+		t.Errorf("unexpected unescaped line 3: %q", lines[3])
 	}
 }
 

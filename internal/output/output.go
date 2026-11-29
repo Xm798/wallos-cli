@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"os"
 	"strings"
@@ -176,6 +177,7 @@ func writeJSON(w io.Writer, v any) error {
 }
 
 func sanitizeCell(s string) string {
+	s = html.UnescapeString(s)
 	s = strings.ReplaceAll(s, "\r\n", " ")
 	s = strings.ReplaceAll(s, "\n", " ")
 	s = strings.ReplaceAll(s, "\t", " ")
